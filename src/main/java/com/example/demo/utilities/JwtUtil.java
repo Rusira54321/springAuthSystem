@@ -2,9 +2,10 @@ package com.example.demo.utilities;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import org.springframework.stereotype.Component;
 
 import java.util.Date;
-
+@Component
 public class JwtUtil
 {
     private final String SECRET_KEY = "MySuperSecretKey";

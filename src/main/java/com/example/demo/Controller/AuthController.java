@@ -6,6 +6,8 @@ import com.example.demo.repository.RoleRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.utilities.JwtUtil;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -57,15 +59,30 @@ public class AuthController {
             userRepository.save(newuser);
             return "User registered successfully";
     }
-
-    public String login()
+    @PostMapping("/login")
+    public String login(@RequestBody UserRegistrationClass userdata)
     {
-
+        String username = userdata.getUsername();
+        String password = userdata.getPassword();
+        if(username.isEmpty() || password.isEmpty())
+        {
+            return "Missing fields";
+        }
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(username,password)
+        );
+        if(authentication.isAuthenticated())
+        {
+            return jwtUtil.generateToken(username);
+        }else
+        {
+            return "Login is unsuccessfull";
+        }
     }
     public static class UserRegistrationClass{
-        private String username;
-        private String email;
-        private String password;
+        private String username = "";
+        private String email = "";
+        private String password = "";
         private List<String> roles;
 
         public String getUsername()
